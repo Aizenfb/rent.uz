@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <script>
+    // Применяем тему до рендера, чтобы избежать мерцания
+    (function() {
+      const t = localStorage.getItem('rentuz_theme') || 'dark';
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.classList.add(t);
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RENT UZ — Аренда вещей в один клик</title>
+  <meta name="description" content="Платформа аренды вещей в Узбекистане. Камеры, инструменты, спорт, одежда." />
+
+  <!-- Иконка -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%238B5CF6'/><stop offset='100%25' stop-color='%23D946EF'/></linearGradient></defs><rect x='10' y='10' width='80' height='80' rx='18' fill='none' stroke='url(%23g)' stroke-width='8'/><text x='50' y='68' text-anchor='middle' font-family='Montserrat,sans-serif' font-weight='800' font-size='44' fill='url(%23g)'>re</text></svg>" />
+
+  <!-- Шрифты: Montserrat (display) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Свой CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Tailwind конфигурация -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cream: '#0A0A0F',
+            sand: '#11111A',
+            ink: '#F4F4F8',
+            clay: '#8B5CF6',
+            terra: '#A78BFA',
+            forest: '#10B981',
+            mustard: '#FBBF24',
+            rose: '#D946EF',
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            body: ['Inter', 'Montserrat', 'sans-serif'],
+            hand: ['Montserrat', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="bg-cream text-ink font-body antialiased overflow-x-hidden">
+
+  <!-- ============================================
+       ВЕРХНЯЯ ПОЛОСКА (Top bar)
+       ============================================ -->
+  <div class="bg-ink text-cream/80 text-xs py-2.5 hidden md:block">
+    <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+      <div class="flex items-center gap-6">
+        <a href="tel:+998903216556" class="flex items-center gap-2 hover:text-clay transition">
+          <span>📞</span> +998 90 321 65 56
+        </a>
+        <a href="https://t.me/rentuz_web" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-clay transition">
+          <span>✈️</span> @rentuz_web
+        </a>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        <span data-i18n="hero.badge">Уже 1200+ вещей в Узбекистане</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       ШАПКА (Header)
+       ============================================ -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-cream/85 border-b border-ink/10">
+    <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <!-- Логотип -->
+      <a href="#" onclick="showPage('home'); return false;" class="flex items-center gap-2.5 shrink-0">
+        <div class="logo-mark">
+          <span>re</span>
+        </div>
+        <span class="font-display text-2xl font-bold tracking-tight">RENT <span class="text-clay">UZ</span></span>
+      </a>
+
+      <!-- Меню -->
+      <div class="hidden lg:flex items-center gap-7 text-sm font-semibold">
+        <a href="#" onclick="showPage('home'); return false;" class="nav-link" data-i18n="nav.home">Главная</a>
+        <a href="#" onclick="showPage('catalog'); return false;" class="nav-link" data-i18n="nav.catalog">Каталог</a>
+        <a href="#" onclick="showPage('add'); return false;" class="nav-link" data-i18n="nav.add">Сдать вещь</a>
+        <a href="#" onclick="showPage('contacts'); return false;" class="nav-link" data-i18n="nav.contacts">Контакты</a>
+      </div>
+
+      <!-- Правая часть: тема + язык + auth -->
+      <div class="flex items-center gap-2">
+        <!-- Переключатель темы -->
+        <button onclick="toggleTheme()" class="theme-toggle" aria-label="Toggle theme">
+          <svg class="theme-icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+
+        <!-- Переключатель языка -->
+        <div class="lang-switcher relative">
+          <button onclick="toggleLangMenu()" class="flex items-center gap-1.5 px-3 py-2 rounded-full border border-ink/15 hover:border-clay transition text-sm font-semibold">
+            <span id="currentLangFlag">🇷🇺</span>
+            <span id="currentLangCode" class="hidden sm:inline">RU</span>
+            <span class="text-xs">▾</span>
+          </button>
+          <div id="langMenu" class="hidden absolute right-0 mt-2 w-40 bg-cream rounded-2xl shadow-2xl border border-ink/10 overflow-hidden z-50">
+            <button onclick="setLang('ru')" class="lang-option w-full px-4 py-3 text-left text-sm font-semibold hover:bg-sand transition flex items-center gap-2">
+              <span>🇷🇺</span> Русский
+            </button>
+            <button onclick="setLang('uz')" class="lang-option w-full px-4 py-3 text-left text-sm font-semibold hover:bg-sand transition flex items-center gap-2">
+              <span>🇺🇿</span> O'zbekcha
+            </button>
+            <button onclick="setLang('en')" class="lang-option w-full px-4 py-3 text-left text-sm font-semibold hover:bg-sand transition flex items-center gap-2">
+              <span>🇬🇧</span> English
+            </button>
+          </div>
+        </div>
+
+        <!-- Кнопки авторизации (показываются если НЕ залогинен) -->
+        <div id="authButtons" class="hidden md:flex items-center gap-2">
+          <button onclick="showPage('login')" class="px-4 py-2 text-sm font-semibold hover:text-clay transition" data-i18n="nav.login">Войти</button>
+          <button onclick="showPage('register')" class="bg-ink text-cream px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-clay transition-all hover:scale-105" data-i18n="nav.register">Регистрация</button>
+        </div>
+
+        <!-- Профиль (показывается если залогинен) -->
+        <div id="profileMenu" class="hidden relative">
+          <button onclick="toggleProfileMenu()" class="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-sand transition">
+            <div id="profileAvatar" class="w-9 h-9 rounded-full bg-clay flex items-center justify-center text-cream font-display font-bold">A</div>
+            <span id="profileName" class="text-sm font-semibold hidden md:inline">User</span>
+          </button>
+          <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-56 bg-cream rounded-2xl shadow-2xl border border-ink/10 overflow-hidden">
+            <button onclick="showPage('profile')" class="w-full px-4 py-3 text-left text-sm font-semibold hover:bg-sand transition flex items-center gap-2">
+              <span>👤</span> <span data-i18n="nav.profile">Профиль</span>
+            </button>
+            <button onclick="showPage('add')" class="w-full px-4 py-3 text-left text-sm font-semibold hover:bg-sand transition flex items-center gap-2">
+              <span>➕</span> <span data-i18n="nav.add">Сдать вещь</span>
+            </button>
+            <div class="border-t border-ink/10"></div>
+            <button onclick="logout()" class="w-full px-4 py-3 text-left text-sm font-semibold text-clay hover:bg-sand transition flex items-center gap-2">
+              <span>🚪</span> <span data-i18n="nav.logout">Выйти</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Мобильное меню -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden text-2xl ml-1">☰</button>
+      </div>
+    </nav>
+
+    <!-- Мобильное меню (выпадает) -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-cream border-t border-ink/10 px-6 py-4 space-y-1">
+      <a href="#" onclick="showPage('home'); toggleMobileMenu(); return false;" class="block py-3 font-semibold border-b border-ink/5" data-i18n="nav.home">Главная</a>
+      <a href="#" onclick="showPage('catalog'); toggleMobileMenu(); return false;" class="block py-3 font-semibold border-b border-ink/5" data-i18n="nav.catalog">Каталог</a>
+      <a href="#" onclick="showPage('add'); toggleMobileMenu(); return false;" class="block py-3 font-semibold border-b border-ink/5" data-i18n="nav.add">Сдать вещь</a>
+      <a href="#" onclick="showPage('contacts'); toggleMobileMenu(); return false;" class="block py-3 font-semibold border-b border-ink/5" data-i18n="nav.contacts">Контакты</a>
+      <div id="mobileAuth" class="pt-3 space-y-2">
+        <a href="#" onclick="showPage('login'); toggleMobileMenu(); return false;" class="block py-3 px-4 bg-sand rounded-2xl font-semibold text-center" data-i18n="nav.login">Войти</a>
+        <a href="#" onclick="showPage('register'); toggleMobileMenu(); return false;" class="block py-3 px-4 bg-ink text-cream rounded-2xl font-semibold text-center" data-i18n="nav.register">Регистрация</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================
+       СТРАНИЦА: ГЛАВНАЯ
+       ============================================ -->
+  <main id="page-home" class="page">
+
+    <!-- HERO -->
+    <section class="hero-section relative overflow-hidden">
+      <!-- Декоративный фон -->
+      <div class="absolute inset-0 -z-10 pointer-events-none">
+        <div class="hero-blob hero-blob-1"></div>
+        <div class="hero-blob hero-blob-2"></div>
+        <div class="hero-blob hero-blob-3"></div>
+        <div class="hero-grain"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-6 pt-16 pb-20 md:pt-24 md:pb-28">
+        <!-- Центрированный hero -->
+        <div class="hero-center relative">
+
+          <!-- Декоративные элементы слева -->
+          <div class="hero-deco hero-deco-left">
+            <div class="hero-orbit hero-orbit-1">
+              <div class="hero-orbit-dot"></div>
+            </div>
+            <div class="hero-mini-card hero-mini-1">
+              <div class="hero-mini-icon">📷</div>
+              <div>
+                <div class="hero-mini-label" data-i18n="cat.electronics">Электроника</div>
+                <div class="hero-mini-stars">★★★★★</div>
+              </div>
+            </div>
+            <div class="hero-mini-card hero-mini-2">
+              <div class="hero-mini-icon">🔧</div>
+              <div>
+                <div class="hero-mini-label" data-i18n="cat.tools">Инструменты</div>
+                <div class="hero-mini-stars">★★★★★</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Декоративные элементы справа -->
+          <div class="hero-deco hero-deco-right">
+            <div class="hero-orbit hero-orbit-2">
+              <div class="hero-orbit-dot"></div>
+            </div>
+            <div class="hero-mini-card hero-mini-3">
+              <div class="hero-mini-icon">🚲</div>
+              <div>
+                <div class="hero-mini-label" data-i18n="cat.transport">Транспорт</div>
+                <div class="hero-mini-stars">★★★★★</div>
+              </div>
+            </div>
+            <div class="hero-mini-card hero-mini-4">
+              <div class="hero-mini-icon">⚽</div>
+              <div>
+                <div class="hero-mini-label" data-i18n="cat.sport">Спорт</div>
+                <div class="hero-mini-stars">★★★★★</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Центральный контент -->
+          <div class="hero-content text-center max-w-3xl mx-auto relative z-10">
+            <div class="inline-flex items-center gap-2 hero-badge hero-fade-in">
+              <span class="hero-badge-dot"></span>
+              <span data-i18n="hero.badge">Уже 1200+ вещей в Узбекистане</span>
+            </div>
+
+            <h1 class="hero-headline hero-fade-in" style="animation-delay: 0.1s">
+              <span class="hero-headline-top" data-i18n="hero.title1">Арендуй вещи</span>
+              <span class="hero-headline-bottom">
+                <span class="hero-divider-line"></span>
+                <span class="hero-headline-accent" data-i18n="hero.title2">в один клик</span>
+                <span class="hero-divider-line"></span>
+              </span>
+            </h1>
+
+            <div class="flex flex-wrap gap-4 justify-center hero-fade-in" style="animation-delay: 0.3s">
+              <button onclick="showPage('catalog')" class="btn-primary group">
+                <span data-i18n="hero.btn1">Смотреть товары</span>
+                <span class="group-hover:translate-x-1 transition-transform">→</span>
+              </button>
+              <button onclick="showPage('add')" class="btn-secondary" data-i18n="hero.btn2">Сдать вещь</button>
+            </div>
+
+            <!-- Соц. доказательство -->
+            <div class="flex items-center gap-5 justify-center pt-4 hero-fade-in" style="animation-delay: 0.4s">
+              <div class="flex -space-x-3">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop" class="w-10 h-10 rounded-full border-[3px] border-cream object-cover" alt="" />
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop" class="w-10 h-10 rounded-full border-[3px] border-cream object-cover" alt="" />
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop" class="w-10 h-10 rounded-full border-[3px] border-cream object-cover" alt="" />
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop" class="w-10 h-10 rounded-full border-[3px] border-cream object-cover" alt="" />
+                <div class="w-10 h-10 rounded-full border-[3px] border-cream bg-ink text-cream flex items-center justify-center text-xs font-bold">+10K</div>
+              </div>
+              <div class="text-left">
+                <div class="font-bold flex items-center gap-1 text-sm">
+                  <span class="text-mustard">★★★★★</span> <span>4.9</span>
+                </div>
+                <div class="text-ink/60 text-xs"><span data-i18n="hero.stats1">довольных клиентов</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Бегущая полоска -->
+      <div class="marquee bg-ink text-cream py-4 overflow-hidden">
+        <div class="marquee-content flex items-center gap-12 font-display text-2xl whitespace-nowrap">
+          <span>📷 Камеры</span><span class="text-clay">●</span>
+          <span>🔧 Инструменты</span><span class="text-clay">●</span>
+          <span>⛷️ Спорт</span><span class="text-clay">●</span>
+          <span>👗 Одежда</span><span class="text-clay">●</span>
+          <span>🚲 Транспорт</span><span class="text-clay">●</span>
+          <span>🎉 Праздники</span><span class="text-clay">●</span>
+          <span>📷 Камеры</span><span class="text-clay">●</span>
+          <span>🔧 Инструменты</span><span class="text-clay">●</span>
+          <span>⛷️ Спорт</span><span class="text-clay">●</span>
+          <span>👗 Одежда</span><span class="text-clay">●</span>
+          <span>🚲 Транспорт</span><span class="text-clay">●</span>
+          <span>🎉 Праздники</span><span class="text-clay">●</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- КАТЕГОРИИ -->
+    <section class="bg-sand py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex items-end justify-between mb-12 flex-wrap gap-4">
+          <div>
+            <p class="section-label" data-i18n="cat.label">Популярные категории</p>
+            <h2 class="font-display text-4xl md:text-6xl font-bold leading-tight" data-i18n="cat.title">Что арендуют чаще всего</h2>
+          </div>
+          <a href="#" onclick="showPage('catalog'); return false;" class="link-arrow">
+            <span data-i18n="cat.viewAll">Смотреть все</span> →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div onclick="filterCategory('electronics')" class="cat-card group">
+            <img src="https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=600&h=600&fit=crop" alt="" />
+            <div class="cat-card-overlay"></div>
+            <div class="cat-card-content">
+              <div class="font-display text-xl font-bold" data-i18n="cat.electronics">Электроника</div>
+              <div class="text-xs opacity-80">240+ <span data-i18n="cat.items">товаров</span></div>
+            </div>
+          </div>
+          <div onclick="filterCategory('tools')" class="cat-card group">
+            <img src="https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=600&h=600&fit=crop" alt="" />
+            <div class="cat-card-overlay"></div>
+            <div class="cat-card-content">
+              <div class="font-display text-xl font-bold" data-i18n="cat.tools">Инструменты</div>
+              <div class="text-xs opacity-80">180+ <span data-i18n="cat.items">товаров</span></div>
+            </div>
+          </div>
+          <div onclick="filterCategory('sport')" class="cat-card group">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=600&fit=crop" alt="" />
+            <div class="cat-card-overlay"></div>
+            <div class="cat-card-content">
+              <div class="font-display text-xl font-bold" data-i18n="cat.sport">Спорт</div>
+              <div class="text-xs opacity-80">320+ <span data-i18n="cat.items">товаров</span></div>
+            </div>
+          </div>
+          <div onclick="filterCategory('clothes')" class="cat-card group">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&h=600&fit=crop" alt="" />
+            <div class="cat-card-overlay"></div>
+            <div class="cat-card-content">
+              <div class="font-display text-xl font-bold" data-i18n="cat.clothes">Одежда</div>
+              <div class="text-xs opacity-80">95+ <span data-i18n="cat.items">товаров</span></div>
+            </div>
+          </div>
+          <div onclick="filterCategory('transport')" class="cat-card group">
+            <img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&h=600&fit=crop" alt="" />
+            <div class="cat-card-overlay"></div>
+            <div class="cat-card-content">
+              <div class="font-display text-xl font-bold" data-i18n="cat.transport">Транспорт</div>
+              <div class="text-xs opacity-80">75+ <span data-i18n="cat.items">товаров</span></div>
+            </div>
+          </div>
+          <div onclick="filterCategory('events')" class="cat-card group">
+            <img src="https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=600&h=600&fit=crop" alt="" />
+            <div class="cat-card-overlay"></div>
+            <div class="cat-card-content">
+              <div class="font-display text-xl font-bold" data-i18n="cat.events">Праздники</div>
+              <div class="text-xs opacity-80">120+ <span data-i18n="cat.items">товаров</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ХИТЫ -->
+    <section class="py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex items-end justify-between mb-12 flex-wrap gap-4">
+          <div>
+            <p class="section-label" data-i18n="feat.label">Хиты недели</p>
+            <h2 class="font-display text-4xl md:text-6xl font-bold leading-tight" data-i18n="feat.title">Топ предложений</h2>
+          </div>
+          <a href="#" onclick="showPage('catalog'); return false;" class="link-arrow">
+            <span data-i18n="feat.viewAll">Весь каталог</span> →
+          </a>
+        </div>
+
+        <div id="featuredItems" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ПОЧЕМУ МЫ -->
+    <section class="py-20 md:py-28 bg-gradient-to-b from-cream to-sand">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <p class="section-label" data-i18n="why.label">Почему RENT UZ</p>
+          <h2 class="font-display text-4xl md:text-6xl font-bold leading-tight" data-i18n="why.title">Аренда стала проще, чем когда-либо</h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="feature-card">
+            <div class="feature-icon bg-clay/10 text-clay">🛡️</div>
+            <h3 class="font-display text-xl font-bold mt-5 mb-2" data-i18n="why.f1.title">Безопасные сделки</h3>
+            <p class="text-sm text-ink/70 leading-relaxed" data-i18n="why.f1.text">Каждая сделка застрахована. Депозит возвращается автоматически.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon bg-forest/10 text-forest">✓</div>
+            <h3 class="font-display text-xl font-bold mt-5 mb-2" data-i18n="why.f2.title">Проверенные пользователи</h3>
+            <p class="text-sm text-ink/70 leading-relaxed" data-i18n="why.f2.text">Все арендодатели проходят верификацию.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon bg-mustard/20 text-mustard">⚡</div>
+            <h3 class="font-display text-xl font-bold mt-5 mb-2" data-i18n="why.f3.title">Мгновенное бронирование</h3>
+            <p class="text-sm text-ink/70 leading-relaxed" data-i18n="why.f3.text">Без бумаг и звонков. За 30 секунд.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon bg-rose/30 text-clay">💬</div>
+            <h3 class="font-display text-xl font-bold mt-5 mb-2" data-i18n="why.f4.title">Поддержка 24/7</h3>
+            <p class="text-sm text-ink/70 leading-relaxed" data-i18n="why.f4.text">Команда RENT UZ всегда на связи.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- БЕЗОПАСНАЯ АРЕНДА -->
+    <section class="trust-section">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <p class="section-label" data-i18n="trust.label">Безопасная аренда</p>
+            <h2 class="font-display text-4xl md:text-6xl font-bold leading-tight mb-6" data-i18n="trust.title">Твои сделки <span class="italic">защищены</span></h2>
+            <p class="text-lg text-ink/70 mb-8 leading-relaxed" data-i18n="trust.subtitle">RENT UZ берёт на себя все риски — от верификации пользователей до возврата депозита. Просто арендуй и пользуйся.</p>
+            <div class="space-y-4">
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-clay/10 flex items-center justify-center text-xl shrink-0">🔒</div>
+                <div>
+                  <h4 class="font-display font-bold mb-1" data-i18n="trust.p1.title">Депозит на эскроу</h4>
+                  <p class="text-sm text-ink/60" data-i18n="trust.p1.text">Деньги хранятся у нас до возврата вещи. Никаких рисков для обеих сторон.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-clay/10 flex items-center justify-center text-xl shrink-0">🆔</div>
+                <div>
+                  <h4 class="font-display font-bold mb-1" data-i18n="trust.p2.title">Верификация по паспорту</h4>
+                  <p class="text-sm text-ink/60" data-i18n="trust.p2.text">Каждый пользователь подтверждает личность. Никаких анонимных сделок.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-clay/10 flex items-center justify-center text-xl shrink-0">🛡️</div>
+                <div>
+                  <h4 class="font-display font-bold mb-1" data-i18n="trust.p3.title">Страхование вещей</h4>
+                  <p class="text-sm text-ink/60" data-i18n="trust.p3.text">Сдаваемые товары застрахованы от повреждений и кражи на полную стоимость.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="trust-card">
+              <div class="trust-icon">⭐</div>
+              <div class="font-display text-4xl font-bold mb-1">4.9</div>
+              <div class="text-sm text-ink/60" data-i18n="trust.s1">Средний рейтинг</div>
+            </div>
+            <div class="trust-card mt-8">
+              <div class="trust-icon">✓</div>
+              <div class="font-display text-4xl font-bold mb-1">12K+</div>
+              <div class="text-sm text-ink/60" data-i18n="trust.s2">Сделок проведено</div>
+            </div>
+            <div class="trust-card">
+              <div class="trust-icon">🏆</div>
+              <div class="font-display text-4xl font-bold mb-1">98%</div>
+              <div class="text-sm text-ink/60" data-i18n="trust.s3">Положительных отзывов</div>
+            </div>
+            <div class="trust-card mt-8">
+              <div class="trust-icon">⚡</div>
+              <div class="font-display text-4xl font-bold mb-1">5min</div>
+              <div class="text-sm text-ink/60" data-i18n="trust.s4">Время отклика</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- КАК РАБОТАЕТ -->
+    <section class="bg-ink text-cream py-24 md:py-32 relative overflow-hidden">
+      <div class="absolute inset-0 -z-0 opacity-[0.03] pointer-events-none">
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 40px 40px;"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-6 relative">
+        <div class="text-center mb-16">
+          <p class="section-label text-mustard" data-i18n="how.label">Просто как никогда</p>
+          <h2 class="font-display text-4xl md:text-6xl font-bold leading-tight" data-i18n="how.title">Как это работает</h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 relative">
+          <!-- Соединительная линия -->
+          <svg class="absolute top-16 left-0 w-full h-12 hidden md:block opacity-30" viewBox="0 0 1000 50" preserveAspectRatio="none">
+            <path d="M100 25 Q 250 0, 400 25 T 700 25 T 900 25" stroke="#D4A24C" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+          </svg>
+
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3 class="font-display text-2xl font-bold mb-3" data-i18n="how.s1.title">Найди вещь</h3>
+            <p class="text-cream/70 leading-relaxed" data-i18n="how.s1.text">Просматривай каталог, выбирай нужное и сравнивай предложения.</p>
+          </div>
+          <div class="step-card" style="animation-delay: 0.15s">
+            <div class="step-num">02</div>
+            <h3 class="font-display text-2xl font-bold mb-3" data-i18n="how.s2.title">Забронируй</h3>
+            <p class="text-cream/70 leading-relaxed" data-i18n="how.s2.text">Выбери даты и подтверди в один клик.</p>
+          </div>
+          <div class="step-card" style="animation-delay: 0.3s">
+            <div class="step-num">03</div>
+            <h3 class="font-display text-2xl font-bold mb-3" data-i18n="how.s3.title">Пользуйся</h3>
+            <p class="text-cream/70 leading-relaxed" data-i18n="how.s3.text">Забери вещь и наслаждайся. После — верни владельцу.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОТЗЫВЫ -->
+    <section class="py-20 md:py-28 bg-cream">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex items-end justify-between mb-12 flex-wrap gap-4">
+          <div>
+            <p class="section-label" data-i18n="rev.label">Отзывы пользователей</p>
+            <h2 class="font-display text-4xl md:text-6xl font-bold leading-tight" data-i18n="rev.title">Что говорят наши клиенты</h2>
+          </div>
+          <button onclick="openReviewModal()" class="btn-secondary text-sm" data-i18n="rev.write">Оставить отзыв</button>
+        </div>
+
+        <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24 md:py-32 relative overflow-hidden">
+      <div class="absolute inset-0 -z-10">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-clay/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-mustard/20 rounded-full blur-3xl"></div>
+      </div>
+      <div class="max-w-5xl mx-auto px-6 text-center">
+        <h2 class="font-display text-4xl md:text-7xl font-bold leading-[1.05] mb-6">
+          <span data-i18n="cta.title1">Есть вещь, которая</span>
+          <span class="italic text-clay relative inline-block">
+            <span data-i18n="cta.title2">пылится</span>?
+            <svg class="absolute -bottom-3 left-0 w-full" height="14" viewBox="0 0 300 14" fill="none">
+              <path d="M2 10C50 4 100 4 150 6C200 8 250 6 298 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+            </svg>
+          </span><br/>
+          <span data-i18n="cta.title3">Пусть она работает.</span>
+        </h2>
+        <p class="text-lg text-ink/70 mb-10 max-w-2xl mx-auto" data-i18n="cta.subtitle">Размести её в RENT UZ и зарабатывай.</p>
+        <button onclick="showPage('add')" class="btn-primary text-lg px-12 py-6">
+          <span data-i18n="cta.btn">Сдать свою вещь</span> →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: КАТАЛОГ
+       ============================================ -->
+  <main id="page-catalog" class="page hidden">
+    <section class="max-w-7xl mx-auto px-6 py-12 md:py-20">
+      <div class="mb-10">
+        <p class="section-label" data-i18n="catalog.label">Каталог</p>
+        <h1 class="font-display text-5xl md:text-7xl font-bold leading-tight" data-i18n="catalog.title">Все товары</h1>
+      </div>
+
+      <!-- Поиск + сортировка -->
+      <div class="flex flex-wrap gap-4 mb-8">
+        <div class="relative flex-1 min-w-[260px]">
+          <input id="searchInput" oninput="renderCatalog()" type="text" placeholder="Поиск товара..." data-i18n-placeholder="catalog.search" class="w-full px-5 py-4 pl-12 rounded-2xl border-2 border-ink/10 focus:border-clay focus:outline-none transition bg-white" />
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl">🔍</span>
+        </div>
+        <select id="sortSelect" onchange="renderCatalog()" class="px-5 py-4 rounded-2xl border-2 border-ink/10 focus:border-clay focus:outline-none bg-white font-semibold text-sm">
+          <option value="new" data-i18n="catalog.sortNew">Сначала новые</option>
+          <option value="priceUp" data-i18n="catalog.sortPriceUp">Цена: по возрастанию</option>
+          <option value="priceDown" data-i18n="catalog.sortPriceDown">Цена: по убыванию</option>
+          <option value="rating" data-i18n="catalog.sortRating">По рейтингу</option>
+        </select>
+      </div>
+
+      <!-- Фильтры -->
+      <div class="flex flex-wrap gap-3 mb-10">
+        <button onclick="filterCategory('all')" class="filter-btn active" data-cat="all" data-i18n="cat.all">Все</button>
+        <button onclick="filterCategory('electronics')" class="filter-btn" data-cat="electronics" data-i18n="cat.electronics">Электроника</button>
+        <button onclick="filterCategory('tools')" class="filter-btn" data-cat="tools" data-i18n="cat.tools">Инструменты</button>
+        <button onclick="filterCategory('sport')" class="filter-btn" data-cat="sport" data-i18n="cat.sport">Спорт</button>
+        <button onclick="filterCategory('clothes')" class="filter-btn" data-cat="clothes" data-i18n="cat.clothes">Одежда</button>
+        <button onclick="filterCategory('transport')" class="filter-btn" data-cat="transport" data-i18n="cat.transport">Транспорт</button>
+        <button onclick="filterCategory('events')" class="filter-btn" data-cat="events" data-i18n="cat.events">Праздники</button>
+        <button onclick="filterCategory('other')" class="filter-btn" data-cat="other" data-i18n="cat.other">Прочее</button>
+      </div>
+
+      <p id="catalogCount" class="text-sm text-ink/60 mb-6"></p>
+
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+      <div id="emptyCatalog" class="hidden text-center py-20">
+        <div class="text-6xl mb-4">🔍</div>
+        <p class="text-xl text-ink/60" data-i18n="catalog.empty">Ничего не найдено</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: ТОВАР
+       ============================================ -->
+  <main id="page-item" class="page hidden">
+    <section class="max-w-7xl mx-auto px-6 py-8 md:py-12">
+      <button onclick="showPage('catalog')" class="mb-8 text-sm font-semibold flex items-center gap-2 hover:text-clay transition">
+        ← <span data-i18n="item.back">Вернуться в каталог</span>
+      </button>
+      <div id="itemDetails"></div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: ДОБАВИТЬ ТОВАР
+       ============================================ -->
+  <main id="page-add" class="page hidden">
+    <section class="max-w-3xl mx-auto px-6 py-12 md:py-20">
+      <div class="mb-10 text-center">
+        <p class="section-label" data-i18n="add.label">Стать арендодателем</p>
+        <h1 class="font-display text-5xl md:text-6xl font-bold mb-4" data-i18n="add.title">Сдать вещь</h1>
+        <p class="text-ink/70 text-lg" data-i18n="add.subtitle">Заполни простую форму</p>
+      </div>
+
+      <form id="addItemForm" class="bg-white rounded-3xl shadow-xl p-8 md:p-12 space-y-6 border border-ink/5">
+        <div>
+          <label class="form-label" data-i18n="add.itemTitle">Название товара</label>
+          <input type="text" id="itemTitle" required placeholder="..." data-i18n-placeholder="add.itemTitlePh" class="form-input" />
+        </div>
+
+        <div>
+          <label class="form-label" data-i18n="add.category">Категория</label>
+          <select id="itemCategory" required class="form-input">
+            <option value="electronics" data-i18n="cat.electronics">Электроника</option>
+            <option value="tools" data-i18n="cat.tools">Инструменты</option>
+            <option value="sport" data-i18n="cat.sport">Спорт</option>
+            <option value="clothes" data-i18n="cat.clothes">Одежда</option>
+            <option value="transport" data-i18n="cat.transport">Транспорт</option>
+            <option value="events" data-i18n="cat.events">Праздники</option>
+            <option value="other" data-i18n="cat.other">Прочее</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" data-i18n="add.description">Описание</label>
+          <textarea id="itemDescription" required rows="4" placeholder="..." data-i18n-placeholder="add.descriptionPh" class="form-input resize-none"></textarea>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <label class="form-label" data-i18n="add.price">Цена за день (сум)</label>
+            <input type="number" id="itemPrice" required min="1" placeholder="50000" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" data-i18n="add.location">Локация</label>
+            <input type="text" id="itemLocation" required placeholder="..." data-i18n-placeholder="add.locationPh" class="form-input" />
+          </div>
+        </div>
+
+        <!-- Изображение: загрузка ИЛИ URL -->
+        <div>
+          <label class="form-label" data-i18n="add.image">Фотография</label>
+
+          <!-- Drag & drop / file upload -->
+          <div id="dropZone" class="drop-zone">
+            <input type="file" id="itemImageFile" accept="image/jpeg,image/png,image/webp" class="hidden" />
+            <div id="dropZoneEmpty" class="text-center py-8 cursor-pointer" onclick="document.getElementById('itemImageFile').click()">
+              <div class="text-5xl mb-3">📸</div>
+              <p class="font-semibold mb-1" data-i18n="add.uploadFile">Загрузить с устройства</p>
+              <p class="text-xs text-ink/50" data-i18n="add.imageHint">Поддерживаются JPG, PNG, WEBP. До 5 МБ</p>
+            </div>
+            <div id="dropZonePreview" class="hidden">
+              <img id="previewImg" class="w-full h-64 object-cover rounded-xl" />
+              <button type="button" onclick="clearImage()" class="mt-3 text-sm text-clay font-semibold hover:underline">× Удалить</button>
+            </div>
+          </div>
+
+          <!-- Альтернатива: URL -->
+          <div class="my-4 flex items-center gap-3">
+            <div class="flex-1 h-px bg-ink/10"></div>
+            <span class="text-xs text-ink/50 font-semibold uppercase tracking-wider" data-i18n="add.orUrl">или вставь URL</span>
+            <div class="flex-1 h-px bg-ink/10"></div>
+          </div>
+
+          <input type="url" id="itemImageUrl" placeholder="https://..." data-i18n-placeholder="add.imageUrl" class="form-input" />
+          <p class="text-xs text-ink/50 mt-2">💡 unsplash.com → правый клик → копировать ссылку</p>
+        </div>
+
+        <button type="submit" class="btn-primary w-full justify-center text-lg py-5" data-i18n="add.submit">Опубликовать товар</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: ВХОД
+       ============================================ -->
+  <main id="page-login" class="page hidden">
+    <section class="max-w-md mx-auto px-6 py-12 md:py-20">
+      <div class="bg-white rounded-3xl shadow-xl p-8 md:p-10 border border-ink/5">
+        <div class="text-center mb-8">
+          <div class="logo-mark mx-auto mb-4"><span>re</span></div>
+          <h1 class="font-display text-4xl font-bold mb-2" data-i18n="auth.loginTitle">С возвращением</h1>
+          <p class="text-ink/60" data-i18n="auth.loginSubtitle">Войди в свой аккаунт</p>
+        </div>
+
+        <form id="loginForm" class="space-y-5">
+          <div>
+            <label class="form-label" data-i18n="auth.email">Email</label>
+            <input type="email" id="loginEmail" required placeholder="you@example.com" data-i18n-placeholder="auth.emailPh" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" data-i18n="auth.password">Пароль</label>
+            <input type="password" id="loginPassword" required placeholder="..." data-i18n-placeholder="auth.passwordPh" class="form-input" />
+          </div>
+
+          <button type="submit" class="btn-primary w-full justify-center" data-i18n="auth.login">Войти</button>
+        </form>
+
+        <p class="text-center text-sm text-ink/60 mt-6">
+          <span data-i18n="auth.noAccount">Нет аккаунта?</span>
+          <a href="#" onclick="showPage('register'); return false;" class="text-clay font-semibold hover:underline" data-i18n="auth.registerLink">Регистрация</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: РЕГИСТРАЦИЯ
+       ============================================ -->
+  <main id="page-register" class="page hidden">
+    <section class="max-w-md mx-auto px-6 py-12 md:py-20">
+      <div class="bg-white rounded-3xl shadow-xl p-8 md:p-10 border border-ink/5">
+        <div class="text-center mb-8">
+          <div class="logo-mark mx-auto mb-4"><span>re</span></div>
+          <h1 class="font-display text-4xl font-bold mb-2" data-i18n="auth.regTitle">Создать аккаунт</h1>
+          <p class="text-ink/60" data-i18n="auth.regSubtitle">Присоединяйся к 10 000+ пользователей</p>
+        </div>
+
+        <form id="registerForm" class="space-y-5">
+          <div>
+            <label class="form-label" data-i18n="auth.name">Имя</label>
+            <input type="text" id="regName" required placeholder="Алишер" data-i18n-placeholder="auth.namePh" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" data-i18n="auth.email">Email</label>
+            <input type="email" id="regEmail" required placeholder="you@example.com" data-i18n-placeholder="auth.emailPh" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" data-i18n="auth.phone">Телефон</label>
+            <input type="tel" id="regPhone" required placeholder="+998 90 123 45 67" data-i18n-placeholder="auth.phonePh" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" data-i18n="auth.password">Пароль</label>
+            <input type="password" id="regPassword" required minlength="6" placeholder="..." data-i18n-placeholder="auth.passwordPh" class="form-input" />
+          </div>
+
+          <button type="submit" class="btn-primary w-full justify-center" data-i18n="auth.register">Зарегистрироваться</button>
+
+          <p class="text-xs text-ink/50 text-center" data-i18n="auth.terms">Регистрируясь, ты соглашаешься с условиями использования</p>
+        </form>
+
+        <p class="text-center text-sm text-ink/60 mt-6">
+          <span data-i18n="auth.haveAccount">Уже есть аккаунт?</span>
+          <a href="#" onclick="showPage('login'); return false;" class="text-clay font-semibold hover:underline" data-i18n="auth.loginLink">Войти</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: ПРОФИЛЬ
+       ============================================ -->
+  <main id="page-profile" class="page hidden">
+    <section class="max-w-5xl mx-auto px-6 py-12 md:py-20">
+      <div class="mb-10">
+        <p class="section-label" data-i18n="profile.title">Личный кабинет</p>
+        <div class="flex items-center gap-5 mt-4">
+          <div id="profileBigAvatar" class="w-20 h-20 rounded-full bg-clay flex items-center justify-center text-cream font-display font-bold text-3xl"></div>
+          <div>
+            <h1 id="profileBigName" class="font-display text-3xl md:text-5xl font-bold"></h1>
+            <p id="profileBigEmail" class="text-ink/60 mt-1"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-xl p-8 border border-ink/5">
+        <h2 class="font-display text-2xl font-bold mb-6" data-i18n="profile.myItems">Мои товары</h2>
+        <div id="profileItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="profileEmpty" class="hidden text-center py-16">
+          <div class="text-6xl mb-4">📦</div>
+          <p class="text-ink/60 mb-6" data-i18n="profile.empty">У вас пока нет добавленных товаров</p>
+          <button onclick="showPage('add')" class="btn-primary" data-i18n="profile.addFirst">Добавить первый товар</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       СТРАНИЦА: КОНТАКТЫ
+       ============================================ -->
+  <main id="page-contacts" class="page hidden">
+    <section class="py-12 md:py-20">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+          <p class="section-label" data-i18n="contact.label">Свяжитесь с нами</p>
+          <h1 class="font-display text-5xl md:text-7xl font-bold leading-tight mb-4" data-i18n="contact.title">Мы всегда на связи</h1>
+          <p class="text-lg text-ink/70 max-w-2xl mx-auto" data-i18n="contact.subtitle">Есть вопрос или предложение?</p>
+        </div>
+
+        <!-- Карточки контактов -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
+          <a href="https://t.me/rentuz_web" target="_blank" rel="noopener" class="contact-card group">
+            <div class="contact-icon bg-[#229ED9]/10">
+              <svg viewBox="0 0 24 24" class="w-7 h-7 fill-[#229ED9]"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            </div>
+            <div class="text-xs uppercase tracking-wider text-ink/50 font-bold mt-5 mb-1" data-i18n="contact.tg">Telegram</div>
+            <div class="font-display text-2xl font-bold mb-1">@rentuz_web</div>
+            <div class="text-sm text-ink/60" data-i18n="contact.tgDesc">Самый быстрый способ</div>
+            <div class="mt-4 text-sm font-semibold text-clay flex items-center gap-1">
+              Написать <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <a href="tel:+998903216556" class="contact-card group">
+            <div class="contact-icon bg-forest/10">
+              <span class="text-2xl">📞</span>
+            </div>
+            <div class="text-xs uppercase tracking-wider text-ink/50 font-bold mt-5 mb-1" data-i18n="contact.phone">Телефон</div>
+            <div class="font-display text-2xl font-bold mb-1">+998 90 321 65 56</div>
+            <div class="text-sm text-ink/60" data-i18n="contact.phoneDesc">Звони с 9:00 до 21:00</div>
+            <div class="mt-4 text-sm font-semibold text-clay flex items-center gap-1">
+              Позвонить <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <a href="mailto:hello@rent.uz" class="contact-card group">
+            <div class="contact-icon bg-mustard/20">
+              <span class="text-2xl">✉️</span>
+            </div>
+            <div class="text-xs uppercase tracking-wider text-ink/50 font-bold mt-5 mb-1" data-i18n="contact.email">Email</div>
+            <div class="font-display text-2xl font-bold mb-1">hello@rent.uz</div>
+            <div class="text-sm text-ink/60" data-i18n="contact.emailDesc">Для деловых вопросов</div>
+            <div class="mt-4 text-sm font-semibold text-clay flex items-center gap-1">
+              Написать <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <div class="contact-card">
+            <div class="contact-icon bg-clay/10">
+              <span class="text-2xl">📍</span>
+            </div>
+            <div class="text-xs uppercase tracking-wider text-ink/50 font-bold mt-5 mb-1" data-i18n="contact.address">Адрес</div>
+            <div class="font-display text-2xl font-bold mb-1">Tashkent</div>
+            <div class="text-sm text-ink/60" data-i18n="contact.addressDesc">Ташкент, Узбекистан</div>
+            <div class="mt-4 text-sm font-semibold text-ink/40">Mon-Sun 9:00-21:00</div>
+          </div>
+        </div>
+
+        <!-- Форма обратной связи -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 max-w-2xl mx-auto border border-ink/5">
+          <h2 class="font-display text-3xl md:text-4xl font-bold mb-2 text-center" data-i18n="contact.formTitle">Или напиши через форму</h2>
+          <p class="text-center text-ink/60 mb-8">📩</p>
+
+          <form id="contactForm" class="space-y-5">
+            <div>
+              <label class="form-label" data-i18n="contact.formName">Имя</label>
+              <input type="text" id="contactName" required class="form-input" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="contact.formEmail">Email или телефон</label>
+              <input type="text" id="contactEmail" required class="form-input" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="contact.formMessage">Сообщение</label>
+              <textarea id="contactMessage" required rows="5" placeholder="..." data-i18n-placeholder="contact.formMessagePh" class="form-input resize-none"></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full justify-center" data-i18n="contact.formSend">Отправить сообщение</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       МОДАЛКИ
+       ============================================ -->
+  <!-- Модалка бронирования -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-content max-w-md">
+      <button onclick="closeModal('bookingModal')" class="modal-close">×</button>
+      <div id="bookingContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка отзыва -->
+  <div id="reviewModal" class="modal hidden">
+    <div class="modal-content max-w-md">
+      <button onclick="closeModal('reviewModal')" class="modal-close">×</button>
+      <div class="text-center mb-6">
+        <div class="text-5xl mb-3">⭐</div>
+        <h2 class="font-display text-3xl font-bold" data-i18n="rev.write">Оставить отзыв</h2>
+      </div>
+      <form id="reviewForm" class="space-y-4">
+        <div>
+          <label class="form-label" data-i18n="rev.yourName">Ваше имя</label>
+          <input type="text" id="revName" required class="form-input" />
+        </div>
+        <div>
+          <label class="form-label" data-i18n="rev.rating">Оценка</label>
+          <div id="ratingStars" class="flex gap-2 text-3xl">
+            <span class="cursor-pointer" data-rating="1">☆</span>
+            <span class="cursor-pointer" data-rating="2">☆</span>
+            <span class="cursor-pointer" data-rating="3">☆</span>
+            <span class="cursor-pointer" data-rating="4">☆</span>
+            <span class="cursor-pointer" data-rating="5">☆</span>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" data-i18n="rev.yourReview">Ваш отзыв</label>
+          <textarea id="revText" required rows="4" class="form-input resize-none"></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full justify-center" data-i18n="rev.send">Отправить отзыв</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-8 right-8 z-[200] bg-forest text-cream px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+    <span id="toastIcon" class="text-2xl">✓</span>
+    <span id="toastText" class="font-semibold"></span>
+  </div>
+
+  <!-- ============================================
+       ПЛАВАЮЩАЯ КНОПКА TELEGRAM
+       ============================================ -->
+  <a href="https://t.me/rentuz_web" target="_blank" rel="noopener" class="float-tg" aria-label="Telegram">
+    <svg viewBox="0 0 24 24" class="w-7 h-7 fill-white"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+    <span class="float-tg-pulse"></span>
+  </a>
+
+  <!-- ============================================
+       ПОДВАЛ
+       ============================================ -->
+  <footer class="bg-ink text-cream pt-20 pb-10 mt-20 relative overflow-hidden">
+    <div class="absolute inset-0 -z-0 opacity-[0.04] pointer-events-none">
+      <div class="absolute inset-0" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 30px 30px;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 relative">
+      <!-- Большая надпись -->
+      <div class="font-display font-bold text-7xl md:text-[10rem] leading-none mb-12 opacity-10 select-none">RENT UZ</div>
+
+      <div class="grid md:grid-cols-4 gap-12 mb-12">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="logo-mark"><span>re</span></div>
+            <span class="font-display text-2xl font-bold">RENT <span class="text-clay">UZ</span></span>
+          </div>
+          <p class="text-cream/60 max-w-md leading-relaxed mb-6" data-i18n="foot.tagline">Платформа аренды вещей в Узбекистане.</p>
+          <div class="flex gap-3">
+            <a href="https://t.me/rentuz_web" target="_blank" rel="noopener" class="social-icon">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            </a>
+            <a href="tel:+998903216556" class="social-icon">📞</a>
+            <a href="mailto:hello@rent.uz" class="social-icon">✉️</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-display text-lg font-bold mb-5" data-i18n="foot.platform">Платформа</h4>
+          <ul class="space-y-3 text-cream/60 text-sm">
+            <li><a href="#" onclick="showPage('catalog'); return false;" class="hover:text-clay transition" data-i18n="nav.catalog">Каталог</a></li>
+            <li><a href="#" onclick="showPage('add'); return false;" class="hover:text-clay transition" data-i18n="nav.add">Сдать вещь</a></li>
+            <li><a href="#" class="hover:text-clay transition" data-i18n="nav.how">Как работает</a></li>
+            <li><a href="#" class="hover:text-clay transition" data-i18n="foot.safety">Безопасность</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display text-lg font-bold mb-5" data-i18n="foot.contacts">Контакты</h4>
+          <ul class="space-y-3 text-cream/60 text-sm">
+            <li>
+              <a href="https://t.me/rentuz_web" target="_blank" rel="noopener" class="hover:text-clay transition flex items-center gap-2">
+                ✈️ @rentuz_web
+              </a>
+            </li>
+            <li>
+              <a href="tel:+998903216556" class="hover:text-clay transition flex items-center gap-2">
+                📞 +998 90 321 65 56
+              </a>
+            </li>
+            <li>
+              <a href="mailto:hello@rent.uz" class="hover:text-clay transition flex items-center gap-2">
+                ✉️ hello@rent.uz
+              </a>
+            </li>
+            <li class="flex items-start gap-2 pt-2">
+              📍 <span data-i18n="contact.addressDesc">Ташкент, Узбекистан</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-cream/10 pt-8 text-sm text-cream/40 flex flex-wrap justify-between gap-4">
+        <p data-i18n="foot.copyright">© 2026 RENT UZ. Все права защищены.</p>
+        <p data-i18n="foot.madeIn">Сделано с ❤️ в Ташкенте</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Скрипты -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+
+  <!-- Twemoji — Apple-style emoji rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+  <script>
+    // Параметры Twemoji: assetType svg (CDN от jsdelivr)
+    function applyTwemoji() {
+      if (window.twemoji) {
+        twemoji.parse(document.body, {
+          folder: 'svg',
+          ext: '.svg',
+          base: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/',
+        });
+      }
+    }
+    // При первой загрузке + после каждого ререндера
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(applyTwemoji, 100);
+    });
+    // Делаем глобальной чтобы script.js мог вызывать
+    window.applyTwemoji = applyTwemoji;
+  </script>
+</body>
+</html>
